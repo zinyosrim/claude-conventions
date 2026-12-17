@@ -81,6 +81,20 @@ Zum Schluss listet es alles, was noch offen ist. Das ist die Liste für 3.
   und `src/pages/en/`, Impressum und Datenschutz aus `templates/legal/`,
   Test auf gleiche Schlüssel, Playwright mit 390 px als erstem Projekt,
   `wrangler.toml` wie in `templates/app/`.
+- **Kontaktformular**, wenn es eins gibt: POST an `/api/contact` im Worker,
+  Versand über die `send_email`-Bindung, danach 303 auf Danke- oder
+  Fehlerseite; geloggt wird nur, dass es scheiterte, nie Eingaben. Gegen
+  Spam von Anfang an alle vier, Spam bekommt die Danke-Seite und nichts
+  geht raus:
+  1. Honeypot `website`, für Menschen unsichtbar.
+  2. Mindestzeit 3 s: ein Skript von derselben Herkunft (`script-src 'self'`)
+     setzt beim Senden das versteckte Feld `elapsed`; fehlt es oder ist es
+     kleiner, ist es Spam. Ein `<noscript>`-Hinweis nennt die Mailadresse.
+  3. Links: einer im Namen oder mehr als zwei in der Nachricht ist Spam.
+  4. Rate-Limit: `[[ratelimits]]` mit 3 je 60 s, Schlüssel
+     `cf-connecting-ip`; darüber die Fehlerseite. Die Datenschutzerklärung
+     nennt den Zähler (läuft nach einer Minute ab, gespeichert wird nichts).
+  Tests für jede Regel. Vorbild: `site/worker/` in `zinyosrim/humanloom`.
 - **Rechtstexte** anders als Dual Citizen: Inhalt mit dem Nutzer klären;
   nichts erfinden, was eine Rechtsaussage ist.
 - **D1** erst mit dem ersten Datenmodell (`wrangler d1 create <name>`).
